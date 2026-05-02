@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZODIO — Premium Fashion</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --black:#0a0a0a;--dark:#111111;--card:#161616;--border:#2a2a2a;
+    --gold:#c9a84c;--gold-light:#e8c96a;--white:#f5f0e8;--gray:#888;
+    --text:#e8e0d0;
+  }
+  body{background:var(--black);color:var(--text);font-family:'Jost',sans-serif;overflow-x:hidden}
+  .page{display:none}
+  .page.active{display:block}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:100;background:rgba(10,10,10,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;letter-spacing:8px;color:var(--gold);cursor:pointer}
+  .nav-links{display:flex;gap:32px;align-items:center}
+  .nav-link{background:none;border:none;color:var(--gray);font-family:'Jost',sans-serif;font-size:12px;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:color 0.3s;padding:4px 0}
+  .nav-link:hover,.nav-link.active{color:var(--white)}
+  .cart-btn{background:none;border:1px solid var(--border);color:var(--text);font-family:'Jost',sans-serif;font-size:12px;letter-spacing:2px;cursor:pointer;padding:8px 16px;transition:all 0.3s;display:flex;align-items:center;gap:8px}
+  .cart-btn:hover{border-color:var(--gold);color:var(--gold)}
+  .cart-count{background:var(--gold);color:var(--black);font-size:11px;font-weight:600;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+
+  /* HOME PAGE */
+  .hero{height:88vh;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,#0a0a0a 0%,#1a1208 50%,#0a0a0a 100%)}
+  .hero-pattern{position:absolute;inset:0;opacity:0.04;background-image:repeating-linear-gradient(0deg,transparent,transparent 60px,#c9a84c 60px,#c9a84c 61px),repeating-linear-gradient(90deg,transparent,transparent 60px,#c9a84c 60px,#c9a84c 61px)}
+  .hero-content{position:relative;text-align:center;z-index:2}
+  .hero-tag{font-size:11px;letter-spacing:5px;text-transform:uppercase;color:var(--gold);margin-bottom:24px}
+  .hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(56px,8vw,96px);font-weight:300;line-height:1.05;color:var(--white);margin-bottom:20px}
+  .hero-title span{color:var(--gold);font-weight:600}
+  .hero-sub{font-size:13px;letter-spacing:3px;color:var(--gray);margin-bottom:48px;text-transform:uppercase}
+  .btn-primary{background:var(--gold);color:var(--black);border:none;font-family:'Jost',sans-serif;font-size:12px;letter-spacing:3px;text-transform:uppercase;padding:16px 40px;cursor:pointer;font-weight:600;transition:all 0.3s}
+  .btn-primary:hover{background:var(--gold-light)}
+  .btn-outline{background:none;color:var(--text);border:1px solid var(--border);font-family:'Jost',sans-serif;font-size:12px;letter-spacing:3px;text-transform:uppercase;padding:15px 40px;cursor:pointer;margin-left:16px;transition:all 0.3s}
+  .btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+  .categories-section{padding:80px 40px}
+  .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:40px}
+  .section-title{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:400;color:var(--white)}
+  .section-line{flex:1;height:1px;background:var(--border);margin:0 24px}
+  .view-all{background:none;border:none;color:var(--gold);font-size:12px;letter-spacing:2px;cursor:pointer;text-transform:uppercase}
+  .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+  .cat-card{position:relative;height:340px;overflow:hidden;cursor:pointer}
+  .cat-card:first-child{grid-column:span 2;height:440px}
+  .cat-bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform 0.6s ease}
+  .cat-card:hover .cat-bg{transform:scale(1.05)}
+  .cat-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.85) 0%,rgba(0,0,0,0.1) 60%)}
+  .cat-info{position:absolute;bottom:0;left:0;right:0;padding:24px}
+  .cat-label{font-size:10px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:6px}
+  .cat-name{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:400;color:var(--white)}
+  .cat-count{font-size:12px;color:var(--gray);margin-top:4px}
+  .banner{margin:0 40px 80px;background:var(--card);border:1px solid var(--border);padding:48px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
+  .banner::before{content:'';position:absolute;right:-60px;top:-60px;width:240px;height:240px;background:radial-gradient(circle,rgba(201,168,76,0.08) 0%,transparent 70%)}
+  .banner-text h2{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:300;color:var(--white);margin-bottom:8px}
+  .banner-text p{color:var(--gray);font-size:14px;letter-spacing:1px}
+  .banner-meta{text-align:right}
+  .banner-price{font-family:'Cormorant Garamond',serif;font-size:48px;color:var(--gold);font-weight:300}
+  .banner-price span{font-size:18px;vertical-align:top;margin-top:8px;display:inline-block}
+
+  /* PRODUCTS PAGE */
+  .products-hero{background:var(--dark);border-bottom:1px solid var(--border);padding:48px 40px}
+  .products-hero h1{font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:300;color:var(--white);margin-bottom:8px}
+  .products-hero p{color:var(--gray);font-size:13px;letter-spacing:2px;text-transform:uppercase}
+  .products-layout{display:grid;grid-template-columns:240px 1fr;gap:0;min-height:80vh}
+  .sidebar{background:var(--dark);border-right:1px solid var(--border);padding:32px 24px;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 64px);overflow-y:auto}
+  .filter-group{margin-bottom:32px}
+  .filter-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+  .filter-option{display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer}
+  .filter-option input[type=checkbox]{accent-color:var(--gold);width:14px;height:14px}
+  .filter-option label{font-size:13px;color:var(--gray);cursor:pointer;transition:color 0.2s}
+  .filter-option:hover label{color:var(--white)}
+  .price-range{display:flex;gap:8px;margin-top:8px}
+  .price-input{background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px;font-size:12px;width:100%;font-family:'Jost',sans-serif}
+  .products-main{padding:32px 40px}
+  .products-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+  .result-count{font-size:13px;color:var(--gray)}
+  .sort-select{background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 16px;font-size:12px;font-family:'Jost',sans-serif;letter-spacing:1px;cursor:pointer}
+  .products-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border)}
+  .product-card{background:var(--black);cursor:pointer;transition:background 0.3s;position:relative;overflow:hidden}
+  .product-card:hover{background:var(--card)}
+  .product-img{width:100%;height:280px;object-fit:cover;background:var(--card);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+  .product-img-placeholder{width:100%;height:280px;display:flex;align-items:center;justify-content:center;font-size:48px;transition:transform 0.4s}
+  .product-card:hover .product-img-placeholder{transform:scale(1.08)}
+  .product-badge{position:absolute;top:12px;left:12px;background:var(--gold);color:var(--black);font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;font-weight:600}
+  .product-info{padding:16px}
+  .product-brand{font-size:10px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:4px}
+  .product-name{font-size:15px;color:var(--white);margin-bottom:4px;font-weight:400}
+  .product-desc{font-size:12px;color:var(--gray);margin-bottom:12px;line-height:1.5}
+  .product-footer{display:flex;align-items:center;justify-content:space-between}
+  .product-price{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--white)}
+  .product-price .og{font-size:14px;color:var(--gray);text-decoration:line-through;margin-right:8px}
+  .add-to-cart{background:none;border:1px solid var(--border);color:var(--gray);font-size:11px;letter-spacing:2px;padding:8px 14px;cursor:pointer;font-family:'Jost',sans-serif;transition:all 0.3s;text-transform:uppercase}
+  .add-to-cart:hover{background:var(--gold);border-color:var(--gold);color:var(--black)}
+
+  /* CART PAGE */
+  .cart-page{padding:40px}
+  .cart-header{font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:300;color:var(--white);margin-bottom:8px}
+  .cart-sub{font-size:12px;color:var(--gray);letter-spacing:2px;text-transform:uppercase;margin-bottom:48px}
+  .cart-layout{display:grid;grid-template-columns:1fr 360px;gap:40px;align-items:start}
+  .cart-items{border-top:1px solid var(--border)}
+  .cart-item{display:grid;grid-template-columns:100px 1fr auto;gap:20px;padding:24px 0;border-bottom:1px solid var(--border);align-items:center}
+  .cart-item-img{width:100px;height:120px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:32px}
+  .cart-item-name{font-size:16px;color:var(--white);margin-bottom:4px}
+  .cart-item-sub{font-size:12px;color:var(--gray);margin-bottom:12px}
+  .qty-control{display:flex;align-items:center;gap:0}
+  .qty-btn{background:none;border:1px solid var(--border);color:var(--text);width:32px;height:32px;cursor:pointer;font-size:16px;transition:all 0.2s}
+  .qty-btn:hover{border-color:var(--gold);color:var(--gold)}
+  .qty-display{width:48px;height:32px;background:var(--card);border:1px solid var(--border);border-left:none;border-right:none;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .remove-btn{background:none;border:none;color:var(--gray);cursor:pointer;font-size:12px;letter-spacing:1px;text-transform:uppercase;transition:color 0.2s}
+  .remove-btn:hover{color:#e05555}
+  .cart-item-price{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--white);text-align:right}
+  .order-summary{background:var(--card);border:1px solid var(--border);padding:32px;position:sticky;top:80px}
+  .summary-title{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--white);margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+  .summary-row{display:flex;justify-content:space-between;margin-bottom:12px;font-size:13px}
+  .summary-row.label{color:var(--gray)}
+  .summary-total{display:flex;justify-content:space-between;padding-top:16px;margin-top:8px;border-top:1px solid var(--border)}
+  .total-label{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--gray)}
+  .total-value{font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--gold)}
+  .checkout-btn{width:100%;background:var(--gold);color:var(--black);border:none;font-family:'Jost',sans-serif;font-size:12px;letter-spacing:3px;text-transform:uppercase;padding:18px;cursor:pointer;font-weight:600;margin-top:24px;transition:background 0.3s}
+  .checkout-btn:hover{background:var(--gold-light)}
+  .promo-input{display:flex;gap:0;margin-top:16px}
+  .promo-field{flex:1;background:var(--black);border:1px solid var(--border);color:var(--text);padding:12px;font-family:'Jost',sans-serif;font-size:12px}
+  .promo-apply{background:none;border:1px solid var(--border);border-left:none;color:var(--gold);font-size:11px;letter-spacing:2px;padding:12px 16px;cursor:pointer;font-family:'Jost',sans-serif;text-transform:uppercase}
+  .empty-cart{text-align:center;padding:80px 20px}
+  .empty-cart h2{font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--gray);margin-bottom:16px}
+  .empty-cart p{color:var(--gray);font-size:14px;margin-bottom:32px}
+  .toast{position:fixed;bottom:32px;right:32px;background:var(--card);border:1px solid var(--gold);color:var(--text);padding:16px 24px;font-size:13px;z-index:9999;opacity:0;transform:translateY(16px);transition:all 0.4s;pointer-events:none}
+  .toast.show{opacity:1;transform:translateY(0)}
+  .footer{background:var(--dark);border-top:1px solid var(--border);padding:40px;margin-top:0}
+  .footer-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:40px;margin-bottom:40px}
+  .footer-col h4{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+  .footer-col p,.footer-col a{font-size:13px;color:var(--gray);display:block;margin-bottom:8px;text-decoration:none;cursor:pointer;transition:color 0.2s}
+  .footer-col a:hover{color:var(--white)}
+  .footer-bottom{border-top:1px solid var(--border);padding-top:24px;display:flex;justify-content:space-between;align-items:center}
+  .footer-logo{font-family:'Cormorant Garamond',serif;font-size:20px;letter-spacing:6px;color:var(--gold)}
+  .footer-copy{font-size:12px;color:var(--gray)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo" onclick="showPage('home')">ZODIO</div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="showPage('home')">Home</button>
+    <button class="nav-link" onclick="showPage('products')">Collections</button>
+    <button class="nav-link" onclick="showPage('products')">Men</button>
+    <button class="nav-link" onclick="showPage('products')">Women</button>
+    <button class="nav-link" onclick="showPage('products')">New In</button>
+  </div>
+  <button class="cart-btn" onclick="showPage('cart')">
+    🛍 Cart
+    <span class="cart-count" id="cartCount">0</span>
+  </button>
+</nav>
+
+<!-- HOME PAGE -->
+<div class="page active" id="homePage">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-pattern"></div>
+    <div class="hero-content">
+      <div class="hero-tag">New Season 2025 — Limited Edition</div>
+      <h1 class="hero-title">Dress With<br><span>Intention</span></h1>
+      <p class="hero-sub">Premium fashion for the bold & refined</p>
+      <button class="btn-primary" onclick="showPage('products')">Explore Collection</button>
+      <button class="btn-outline" onclick="showPage('products')">View Lookbook</button>
+    </div>
+  </div>
+
+  <div class="categories-section">
+    <div class="section-header">
+      <h2 class="section-title">Shop by Category</h2>
+      <div class="section-line"></div>
+      <button class="view-all" onclick="showPage('products')">View All →</button>
+    </div>
+    <div class="cat-grid">
+      <div class="cat-card" onclick="showPage('products')">
+        <div class="cat-bg" style="background:linear-gradient(135deg,#1a1208,#2d1f0a,#0f0c06);"></div>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:80px;opacity:0.15">👗</div>
+        <div class="cat-overlay"></div>
+        <div class="cat-info">
+          <div class="cat-label">Featured</div>
+          <div class="cat-name">Women's Collection</div>
+          <div class="cat-count">124 pieces</div>
+        </div>
+      </div>
+      <div class="cat-card" onclick="showPage('products')">
+        <div class="cat-bg" style="background:linear-gradient(135deg,#0d1a1a,#0a2020,#060d0d);"></div>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:60px;opacity:0.15">👔</div>
+        <div class="cat-overlay"></div>
+        <div class="cat-info">
+          <div class="cat-label">Men</div>
+          <div class="cat-name">Men's Wear</div>
+          <div class="cat-count">98 pieces</div>
+        </div>
+      </div>
+      <div class="cat-card" onclick="showPage('products')">
+        <div class="cat-bg" style="background:linear-gradient(135deg,#1a0d1a,#220a22,#0d060d);"></div>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:60px;opacity:0.15">👟</div>
+        <div class="cat-overlay"></div>
+        <div class="cat-info">
+          <div class="cat-label">Footwear</div>
+          <div class="cat-name">Shoes & Sneakers</div>
+          <div class="cat-count">56 pieces</div>
+        </div>
+      </div>
+      <div class="cat-card" onclick="showPage('products')">
+        <div class="cat-bg" style="background:linear-gradient(135deg,#0a1208,#122010,#060a06);"></div>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:60px;opacity:0.15">👜</div>
+        <div class="cat-overlay"></div>
+        <div class="cat-info">
+          <div class="cat-label">Accessories</div>
+          <div class="cat-name">Bags & Acc</div>
+          <div class="cat-count">42 pieces</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="banner">
+    <div class="banner-text">
+      <h2>Flat 30% Off — Members Only</h2>
+      <p>Sign up for Zodio Black to unlock exclusive pricing & early access</p>
+      <button class="btn-primary" style="margin-top:20px;font-size:11px;padding:12px 28px">Join Zodio Black</button>
+    </div>
+    <div class="banner-meta">
+      <div style="font-size:11px;letter-spacing:3px;color:var(--gray);text-transform:uppercase;margin-bottom:4px">Members save up to</div>
+      <div class="banner-price"><span>₹</span>5,000</div>
+      <div style="font-size:11px;color:var(--gray);margin-top:4px">per season</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Zodio</h4>
+        <p>Premium fashion for the modern generation. Curated with intention.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <a>Women's</a><a>Men's</a><a>Footwear</a><a>Accessories</a>
+      </div>
+      <div class="footer-col">
+        <h4>Help</h4>
+        <a>Size Guide</a><a>Returns</a><a>Shipping</a><a>FAQs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Follow</h4>
+        <a>Instagram</a><a>YouTube</a><a>Pinterest</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-logo">ZODIO</div>
+      <div class="footer-copy">© 2025 Zodio. All rights reserved.</div>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCTS PAGE -->
+<div class="page" id="productsPage">
+  <div class="products-hero">
+    <h1>All Collections</h1>
+    <p>Crafted for those who wear their confidence</p>
+  </div>
+  <div class="products-layout">
+    <div class="sidebar">
+      <div class="filter-group">
+        <div class="filter-title">Category</div>
+        <div class="filter-option"><input type="checkbox" id="f1" checked><label for="f1">Women's</label></div>
+        <div class="filter-option"><input type="checkbox" id="f2" checked><label for="f2">Men's</label></div>
+        <div class="filter-option"><input type="checkbox" id="f3"><label for="f3">Footwear</label></div>
+        <div class="filter-option"><input type="checkbox" id="f4"><label for="f4">Accessories</label></div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-title">Price Range</div>
+        <div class="price-range">
+          <input class="price-input" placeholder="Min ₹" value="299">
+          <input class="price-input" placeholder="Max ₹" value="4999">
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-title">Size</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">
+          <button onclick="toggleSize(this)" style="background:none;border:1px solid var(--border);color:var(--gray);padding:6px 12px;font-size:11px;cursor:pointer;font-family:'Jost',sans-serif;transition:all 0.2s">XS</button>
+          <button onclick="toggleSize(this)" style="background:none;border:1px solid var(--border);color:var(--gray);padding:6px 12px;font-size:11px;cursor:pointer;font-family:'Jost',sans-serif;transition:all 0.2s">S</button>
+          <button onclick="toggleSize(this)" style="background:var(--gold);border:1px solid var(--gold);color:var(--black);padding:6px 12px;font-size:11px;cursor:pointer;font-family:'Jost',sans-serif">M</button>
+          <button onclick="toggleSize(this)" style="background:none;border:1px solid var(--border);color:var(--gray);padding:6px 12px;font-size:11px;cursor:pointer;font-family:'Jost',sans-serif;transition:all 0.2s">L</button>
+          <button onclick="toggleSize(this)" style="background:none;border:1px solid var(--border);color:var(--gray);padding:6px 12px;font-size:11px;cursor:pointer;font-family:'Jost',sans-serif;transition:all 0.2s">XL</button>
+          <button onclick="toggleSize(this)" style="background:none;border:1px solid var(--border);color:var(--gray);padding:6px 12px;font-size:11px;cursor:pointer;font-family:'Jost',sans-serif;transition:all 0.2s">XXL</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-title">Colour</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+          <div onclick="toggleColor(this)" style="width:28px;height:28px;border-radius:50%;background:#1a1a1a;border:2px solid var(--gold);cursor:pointer" title="Black"></div>
+          <div onclick="toggleColor(this)" style="width:28px;height:28px;border-radius:50%;background:#f5f0e8;border:2px solid transparent;cursor:pointer" title="White"></div>
+          <div onclick="toggleColor(this)" style="width:28px;height:28px;border-radius:50%;background:#c9a84c;border:2px solid transparent;cursor:pointer" title="Gold"></div>
+          <div onclick="toggleColor(this)" style="width:28px;height:28px;border-radius:50%;background:#8b3a3a;border:2px solid transparent;cursor:pointer" title="Red"></div>
+          <div onclick="toggleColor(this)" style="width:28px;height:28px;border-radius:50%;background:#2d4a6b;border:2px solid transparent;cursor:pointer" title="Navy"></div>
+          <div onclick="toggleColor(this)" style="width:28px;height:28px;border-radius:50%;background:#3d6b3d;border:2px solid transparent;cursor:pointer" title="Olive"></div>
+        </div>
+      </div>
+    </div>
+    <div class="products-main">
+      <div class="products-toolbar">
+        <div class="result-count">Showing <strong style="color:var(--white)">12</strong> products</div>
+        <select class="sort-select">
+          <option>Sort: Featured</option>
+          <option>Price: Low to High</option>
+          <option>Price: High to Low</option>
+          <option>Newest First</option>
+        </select>
+      </div>
+      <div class="products-grid" id="productsGrid"></div>
+    </div>
+  </div>
+  <div class="footer" style="margin-top:80px">
+    <div class="footer-bottom">
+      <div class="footer-logo">ZODIO</div>
+      <div class="footer-copy">© 2025 Zodio. All rights reserved.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CART PAGE -->
+<div class="page" id="cartPage">
+  <div class="cart-page">
+    <h1 class="cart-header">Your Cart</h1>
+    <p class="cart-sub">Review and complete your order</p>
+    <div id="cartContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Added to cart</div>
+
+<script>
+const products = [
+  {id:1,name:'Noir Blazer',brand:'Zodio Studio',price:2499,original:3499,desc:'Sharp-cut premium blazer',emoji:'🧥',badge:'New'},
+  {id:2,name:'Silk Kurta Set',brand:'Zodio Ethnic',price:1799,original:2499,desc:'Pure silk festive kurta',emoji:'👗',badge:'Hot'},
+  {id:3,name:'Leather Chelsea',brand:'Zodio Footwear',price:3299,original:4499,desc:'Premium leather boots',emoji:'👞',badge:null},
+  {id:4,name:'Linen Coord Set',brand:'Zodio Women',price:1299,original:1799,desc:'Relaxed linen co-ord',emoji:'👚',badge:'Sale'},
+  {id:5,name:'Slim Fit Trousers',brand:'Zodio Men',price:899,original:1299,desc:'Tailored slim trousers',emoji:'👖',badge:null},
+  {id:6,name:'Satin Slip Dress',brand:'Zodio Evening',price:2199,original:2999,desc:'Elegant satin evening dress',emoji:'👗',badge:'New'},
+  {id:7,name:'Structured Tote',brand:'Zodio Bags',price:1599,original:2299,desc:'Premium vegan leather tote',emoji:'👜',badge:null},
+  {id:8,name:'Casual Polo',brand:'Zodio Men',price:599,original:899,desc:'Breathable cotton polo',emoji:'👕',badge:'Sale'},
+  {id:9,name:'Block Heel Mules',brand:'Zodio Footwear',price:1899,original:2699,desc:'Elegant block heel slides',emoji:'👡',badge:'Hot'},
+  {id:10,name:'Wrap Midi Skirt',brand:'Zodio Women',price:999,original:1399,desc:'Flowy wrap-around midi',emoji:'🩱',badge:null},
+  {id:11,name:'Denim Jacket',brand:'Zodio Studio',price:1699,original:2199,desc:'Washed premium denim',emoji:'🧥',badge:'New'},
+  {id:12,name:'Gold Chain Set',brand:'Zodio Acc',price:449,original:699,desc:'18k gold-plated necklace',emoji:'📿',badge:null},
+];
+
+let cart = {};
+
+function renderProducts(){
+  const grid = document.getElementById('productsGrid');
+  grid.innerHTML = products.map(p=>`
+    <div class="product-card">
+      <div class="product-img">
+        ${p.badge?`<div class="product-badge">${p.badge}</div>`:''}
+        <div class="product-img-placeholder">${p.emoji}</div>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">${p.brand}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-footer">
+          <div class="product-price">
+            <span class="og">&#8377;${p.original.toLocaleString()}</span>&#8377;${p.price.toLocaleString()}
+          </div>
+          <button class="add-to-cart" onclick="addToCart(${p.id})">+ Add</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addToCart(id){
+  cart[id] = (cart[id]||0)+1;
+  updateCartCount();
+  showToast('Added to cart ✓');
+}
+
+function updateCartCount(){
+  const total = Object.values(cart).reduce((a,b)=>a+b,0);
+  document.getElementById('cartCount').textContent = total;
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+function renderCart(){
+  const cartContent = document.getElementById('cartContent');
+  const items = Object.entries(cart).filter(([id,qty])=>qty>0);
+  if(!items.length){
+    cartContent.innerHTML=`<div class="empty-cart"><h2>Your cart is empty</h2><p>Looks like you haven't added anything yet</p><button class="btn-primary" onclick="showPage('products')">Explore Collection</button></div>`;
+    return;
+  }
+  const subtotal = items.reduce((sum,[id,qty])=>{
+    const p = products.find(x=>x.id==id);
+    return sum+(p.price*qty);
+  },0);
+  const shipping = subtotal > 2000 ? 0 : 199;
+  const gst = Math.round(subtotal*0.18);
+  const total = subtotal + shipping + gst;
+
+  cartContent.innerHTML=`
+    <div class="cart-layout">
+      <div>
+        <div class="cart-items">
+          ${items.map(([id,qty])=>{
+            const p = products.find(x=>x.id==id);
+            return `<div class="cart-item">
+              <div class="cart-item-img">${p.emoji}</div>
+              <div>
+                <div class="cart-item-name">${p.name}</div>
+                <div class="cart-item-sub">${p.brand} &middot; Size M</div>
+                <div class="qty-control">
+                  <button class="qty-btn" onclick="changeQty(${id},-1)">&#8722;</button>
+                  <div class="qty-display">${qty}</div>
+                  <button class="qty-btn" onclick="changeQty(${id},1)">+</button>
+                </div>
+              </div>
+              <div style="text-align:right">
+                <div class="cart-item-price">&#8377;${(p.price*qty).toLocaleString()}</div>
+                <button class="remove-btn" onclick="removeItem(${id})" style="margin-top:8px">Remove</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="order-summary">
+          <div class="summary-title">Order Summary</div>
+          <div class="summary-row label"><span>Subtotal</span><span>&#8377;${subtotal.toLocaleString()}</span></div>
+          <div class="summary-row label"><span>Shipping</span><span>${shipping===0?'<span style="color:#4a9a5a">FREE</span>':'&#8377;'+shipping}</span></div>
+          <div class="summary-row label"><span>Tax (18% GST)</span><span>&#8377;${gst.toLocaleString()}</span></div>
+          <div class="summary-total">
+            <span class="total-label">Total</span>
+            <span class="total-value">&#8377;${total.toLocaleString()}</span>
+          </div>
+          <button class="checkout-btn">Proceed to Checkout &#8594;</button>
+          <div class="promo-input">
+            <input class="promo-field" placeholder="Promo code">
+            <button class="promo-apply">Apply</button>
+          </div>
+          <div style="margin-top:16px;font-size:11px;color:var(--gray);text-align:center;letter-spacing:1px">FREE shipping on orders above &#8377;2,000</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function changeQty(id,delta){
+  cart[id] = Math.max(0,(cart[id]||0)+delta);
+  if(cart[id]===0) delete cart[id];
+  updateCartCount();
+  renderCart();
+}
+
+function removeItem(id){
+  delete cart[id];
+  updateCartCount();
+  renderCart();
+}
+
+function showPage(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  if(page==='home'){
+    document.getElementById('homePage').classList.add('active');
+    document.querySelectorAll('.nav-link')[0].classList.add('active');
+  } else if(page==='products'){
+    document.getElementById('productsPage').classList.add('active');
+    document.querySelectorAll('.nav-link')[1].classList.add('active');
+  } else if(page==='cart'){
+    document.getElementById('cartPage').classList.add('active');
+    renderCart();
+  }
+  window.scrollTo(0,0);
+}
+
+function toggleSize(btn){
+  const active = btn.style.background === 'var(--gold)' || btn.style.background === 'rgb(201, 168, 76)';
+  btn.style.background = active ? 'none' : 'var(--gold)';
+  btn.style.borderColor = active ? 'var(--border)' : 'var(--gold)';
+  btn.style.color = active ? 'var(--gray)' : 'var(--black)';
+}
+
+function toggleColor(el){
+  document.querySelectorAll('.sidebar div[onclick]').forEach(c=>c.style.borderColor='transparent');
+  el.style.borderColor='var(--gold)';
+}
+
+renderProducts();
+</script>
+</body>
+</html>
